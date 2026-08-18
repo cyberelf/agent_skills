@@ -1,11 +1,16 @@
 ---
 name: grill-with-change
-description: Stress-test and refine an OpenSpec change through a structured grilling session. Use when the user wants Codex to interrogate, complete, or improve an existing or planned OpenSpec change, maintain a visible problem panorama and progress map, resolve unclear requirements and design decisions one question at a time, and write confirmed decisions back into proposal.md, design.md, specs, and tasks.md.
+description: Stress-test and refine an OpenSpec change through a structured grilling session. Use when the user wants Codex to interrogate, complete, or improve an existing or planned OpenSpec change, maintain a visible problem panorama and decision ledger, resolve unclear requirements and design decisions one question at a time, and faithfully write only confirmed decisions into proposal.md, design.md, specs, and tasks.md.
 ---
 
 Apply the `grill-with-docs` working mode to an OpenSpec change.
 
 Interview the user relentlessly until the change is coherent across requirements, design, specification deltas, and implementation tasks. Walk the decision tree one branch at a time. Resolve dependencies between decisions before moving on. Write confirmed decisions into the relevant OpenSpec artifacts as they crystallize.
+
+Treat decision fidelity as a hard requirement. Do not promote an assistant
+recommendation, inferred detail, tentative agreement, or deferred topic into a
+normative artifact. The final change must tell the same story the user actually
+confirmed, including exclusions and unresolved questions.
 
 Ask exactly one user-facing question at a time and wait for the answer before continuing. If a structured user-input tool is available, use it; otherwise ask the question in plain text. Include a recommended answer whenever the decision is not obvious.
 
@@ -78,6 +83,38 @@ Create an internal map before grilling:
 - Implementation tasks and validation tasks
 - Open questions, contradictions, weak assumptions, and missing failure paths
 
+## Maintain A Decision Ledger
+
+For a multi-turn product-definition session, maintain a concise decision ledger
+inside the change, normally `decision-log.md`. Create it before formal artifacts
+when the change is only scaffolded; otherwise add it when discussion is likely
+to outlive the current turn or when the user asks for explicit traceability.
+
+Classify every material branch as:
+
+- `CONFIRMED`: explicitly accepted by the user, including stated boundaries;
+- `DEFERRED`: deliberately postponed and not decided;
+- `OPEN`: still under discussion or awaiting evidence;
+- `REJECTED` or `SUPERSEDED`: considered but not part of the current product.
+
+For each confirmed decision, record the normalized decision, date or session
+marker, important rationale, explicit exclusions, and affected artifacts. Do
+not store a verbatim transcript, secrets, or unnecessary personal data.
+
+Apply these rules throughout the session:
+
+- Separate the user's confirmed statement from the assistant's recommendation.
+- Treat qualified acceptance such as “mostly agree, except X” as confirmation
+  only for the non-excepted items; record X as deferred or open.
+- If wording is ambiguous enough to change scope or behavior, ask one focused
+  follow-up instead of guessing.
+- When the user corrects a decision, mark the old entry superseded and reconcile
+  every artifact that inherited it.
+- Keep formal artifacts traceable to confirmed ledger entries. Clearly label
+  unresolved matters as open questions; never turn them into requirements or
+  implementation tasks.
+- Re-read the ledger before every formal write-back and during the final sweep.
+
 Prefer a map that exposes dependency order, not just document order. For
 agent-platform workflows, map the full path across client skill, MCP helper,
 API validation, persisted state, worker/runtime behavior, readiness or status
@@ -116,6 +153,11 @@ Panorama [██░░░] 2/5
 Before each user-facing question, briefly mark where the question sits in the
 panorama. After each user answer, update the panorama if the answer changes the
 discussion tree, scope, order, or unresolved risks.
+
+After each explicit confirmation, update the decision ledger before advancing
+to the next panorama node. If artifacts already exist, then propagate the same
+decision to every affected artifact and verify that no extra behavior was added
+during paraphrase.
 
 Also maintain a tasklist or plan for your own progress. Update it as the
 grilling session moves through phases so you do not lose track of unresolved
@@ -165,6 +207,7 @@ Ask about:
 
 When a requirement is confirmed:
 
+- Update the decision ledger first
 - Update `proposal.md` for problem, scope, impact, or non-goal changes
 - Update `specs/<capability>/spec.md` with `ADDED`, `MODIFIED`, or `REMOVED` requirements
 - Add concrete scenarios using the repository's OpenSpec scenario style
@@ -192,6 +235,7 @@ that requires mapping, review, or worker remediation.
 
 When a design decision is confirmed:
 
+- Update the decision ledger first
 - Update `design.md` immediately
 - Record rationale and trade-offs when future readers would otherwise miss the reason
 - Reflect behavior changes back into specs
@@ -250,6 +294,18 @@ Do not ask questions that local inspection can answer. Do not ask several branch
 
 ## Write-Back Rules
 
+Before writing, distinguish three sources:
+
+1. user-confirmed decisions, which may become normative;
+2. repository facts, which may constrain the design but do not prove product
+   intent;
+3. assistant recommendations or inferences, which remain proposals until the
+   user confirms them.
+
+Write only the first source as a product decision. Use the second as factual
+context with evidence. Keep the third in the ledger as `OPEN` or in an explicit
+alternatives/open-questions section.
+
 Use this mapping when capturing confirmed decisions:
 
 | Decision or finding | Artifact |
@@ -270,8 +326,10 @@ artifact.
 
 Before finishing:
 
-1. Re-read every changed artifact.
-2. Confirm proposal, design, specs, and tasks tell the same story.
+1. Re-read the decision ledger and every changed artifact.
+2. Confirm every normative artifact statement is supported by a confirmed
+   decision or an established repository invariant, and that proposal, design,
+   specs, and tasks tell the same story without silently resolving open items.
 3. Run targeted searches for deprecated terms, pseudo-states, removed tools, or
    advertised capabilities that should no longer appear.
 4. Run:
