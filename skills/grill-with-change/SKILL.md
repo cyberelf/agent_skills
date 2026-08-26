@@ -1,11 +1,14 @@
 ---
 name: grill-with-change
-description: Stress-test and refine an OpenSpec change through a structured grilling session. Use when the user wants Codex to interrogate, complete, or improve an existing or planned OpenSpec change, maintain a visible problem panorama and decision ledger, resolve unclear requirements and design decisions one question at a time, and faithfully write only confirmed decisions into proposal.md, design.md, specs, and tasks.md.
+description: Stress-test and refine an OpenSpec change through a structured, phase-gated grilling session. Use when the user wants Codex to interrogate, complete, or improve an existing or planned OpenSpec change, maintain a visible problem panorama and decision ledger, resolve unclear requirements and design decisions one question at a time, and batch-write only confirmed decisions into proposal.md, design.md, specs, and tasks.md.
 ---
 
-Apply the `grill-with-docs` working mode to an OpenSpec change.
+Use domain-aware grilling: challenge terminology against existing context docs
+and code, sharpen fuzzy language, and probe boundaries with concrete scenarios.
+Do not inherit inline `CONTEXT.md` or ADR write-back behavior from other grilling
+workflows; this skill edits only the target change's OpenSpec artifacts.
 
-Interview the user relentlessly until the change is coherent across requirements, design, specification deltas, and implementation tasks. Walk the decision tree one branch at a time. Resolve dependencies between decisions before moving on. Write confirmed decisions into the relevant OpenSpec artifacts as they crystallize.
+Interview the user relentlessly until the change is coherent across requirements, design, specification deltas, and implementation tasks. Walk the decision tree one branch at a time. Resolve dependencies between decisions before moving on. Discuss and record decisions throughout a phase, then batch the formal artifact write-back only when that phase closes.
 
 Treat decision fidelity as a hard requirement. Do not promote an assistant
 recommendation, inferred detail, tentative agreement, or deferred topic into a
@@ -98,8 +101,9 @@ Classify every material branch as:
 - `REJECTED` or `SUPERSEDED`: considered but not part of the current product.
 
 For each confirmed decision, record the normalized decision, date or session
-marker, important rationale, explicit exclusions, and affected artifacts. Do
-not store a verbatim transcript, secrets, or unnecessary personal data.
+marker, important rationale, explicit exclusions, owning phase, and downstream
+artifacts that may be affected. Do not store a verbatim transcript, secrets, or
+unnecessary personal data.
 
 Apply these rules throughout the session:
 
@@ -113,7 +117,9 @@ Apply these rules throughout the session:
 - Keep formal artifacts traceable to confirmed ledger entries. Clearly label
   unresolved matters as open questions; never turn them into requirements or
   implementation tasks.
-- Re-read the ledger before every formal write-back and during the final sweep.
+- Keep a downstream-impact queue in the ledger or internal plan. Recording that
+  a later artifact may need a change does not authorize editing it early.
+- Re-read the ledger before every phase commit and during the final sweep.
 
 Prefer a map that exposes dependency order, not just document order. For
 agent-platform workflows, map the full path across client skill, MCP helper,
@@ -155,9 +161,9 @@ panorama. After each user answer, update the panorama if the answer changes the
 discussion tree, scope, order, or unresolved risks.
 
 After each explicit confirmation, update the decision ledger before advancing
-to the next panorama node. If artifacts already exist, then propagate the same
-decision to every affected artifact and verify that no extra behavior was added
-during paraphrase.
+to the next panorama node. Do not propagate the decision into formal artifacts
+mid-phase. Add affected artifacts to the downstream-impact queue, then evaluate
+the whole queue during the phase-close batch.
 
 Also maintain a tasklist or plan for your own progress. Update it as the
 grilling session moves through phases so you do not lose track of unresolved
@@ -189,6 +195,55 @@ For interaction contracts, also look for:
 - Failure states that hide who can remediate the issue and whether retry,
   re-upload, review, or downstream execution is required
 
+## Phase Gates And Batched Write-Back
+
+Treat each phase as a small transaction:
+
+1. **Discover:** inspect repository facts and identify the phase's branches.
+2. **Discuss:** ask one question at a time; update only the decision ledger,
+   panorama, plan, and downstream-impact queue.
+3. **Close:** summarize the decisions, exclusions, deferrals, and remaining
+   risks for that phase. Ask one focused question to confirm that the phase can
+   close. Do not treat silence or moving to another topic as confirmation.
+4. **Commit:** after confirmation, re-read the ledger and update the artifacts
+   that can now be updated without deciding a later-phase question. Apply those
+   updates in one coherent batch.
+5. **Validate:** inspect the diff and run the cheapest relevant OpenSpec check.
+   Fix transcription or formatting errors without reopening the phase; reopen
+   it when the fix would require a new product decision.
+
+An intermediate validation may report missing downstream artifacts or queued
+cross-file inconsistencies. Treat those as expected until the relevant phase;
+do not create or edit later artifacts merely to make validation green early.
+
+Keep formal artifacts frozen during **Discuss**, even when a decision is already
+confirmed. The decision ledger is the working record until **Commit**. This
+prevents a partially discussed phase from leaking provisional consequences into
+later documents.
+
+Use these batch boundaries:
+
+| Phase closing | Batch-write now | Keep queued |
+| --- | --- | --- |
+| Requirements | `proposal.md`; affected spec requirements and scenarios directly entailed by confirmed behavior | Design choices and implementation tasks |
+| Design | `design.md`; affected specs when the design decision changes observable behavior | Implementation tasks |
+| Specs | Affected `specs/<capability>/spec.md` files | Implementation tasks |
+| Tasks | `tasks.md` | None |
+| Final Sweep | Consistency and transcription fixes only | New product decisions |
+
+A phase commit may update several affected files, including a downstream
+artifact when the content is a direct expression of a confirmed decision. It
+must not choose an architecture, behavior, or implementation detail reserved
+for later discussion. Carry those unresolved effects in the downstream-impact
+queue. If a later phase exposes a missing or changed upstream decision, pause
+the later phase, reopen the upstream phase, confirm it, commit its coordinated
+batch, and then resume. Do not silently repair upstream intent from a downstream
+phase.
+
+If the user explicitly asks to write an artifact before phase close, treat that
+request as authorization for a provisional snapshot. State that consequence,
+label the snapshot as provisional, and reconcile it at the normal phase commit.
+
 ## Grilling Order
 
 ### 1. Requirements
@@ -205,12 +260,14 @@ Ask about:
 - What security, privacy, safety, or governance constraints apply
 - What should happen on failure or partial availability
 
-When a requirement is confirmed:
+During the phase, record confirmed requirements and likely capability/spec
+impacts only in the ledger and downstream-impact queue. Do not edit specs yet.
 
-- Update the decision ledger first
-- Update `proposal.md` for problem, scope, impact, or non-goal changes
-- Update `specs/<capability>/spec.md` with `ADDED`, `MODIFIED`, or `REMOVED` requirements
-- Add concrete scenarios using the repository's OpenSpec scenario style
+Close the phase only when the actor, outcome, defaults, scope boundaries,
+compatibility, constraints, and important failure behavior are either confirmed
+or explicitly deferred without blocking coherence. At phase commit, update
+`proposal.md` and all directly affected spec requirements and scenarios in one
+batch. Queue design and task implications without resolving them.
 
 ### 2. Design
 
@@ -233,14 +290,16 @@ distinction changes the correct user action. For example, do not collapse an
 ingest failure that requires re-upload with a downstream materialization failure
 that requires mapping, review, or worker remediation.
 
-When a design decision is confirmed:
+During the phase, record confirmed design decisions, rationale, trade-offs, and
+likely spec/task impacts in the ledger and downstream-impact queue. Do not edit
+specs or tasks yet.
 
-- Update the decision ledger first
-- Update `design.md` immediately
-- Record rationale and trade-offs when future readers would otherwise miss the reason
-- Reflect behavior changes back into specs
-- Add or refine tasks needed to implement the decision
-- Validate the change after meaningful write-backs when validation is cheap
+Close the phase only when ownership, flows, interfaces, state, authorization,
+failure behavior, compatibility, migration, and rollback are resolved where
+relevant. At phase commit, update `design.md` and any spec behavior directly
+changed by the confirmed design in one batch. Keep task implications queued. If
+discussion reveals a requirement change, reopen Requirements instead of folding
+it into Design.
 
 ### 3. Specs
 
@@ -253,6 +312,12 @@ For each capability:
 - Add negative, conflict, and degraded-path scenarios where correctness depends on them
 - Keep specs focused on what the system SHALL do, not implementation steps
 - Create missing capability spec files only after checking OpenSpec instructions
+
+Resolve queued spec impacts against the committed Requirements and Design
+artifacts. Close the phase only when every changed requirement has observable
+coverage and conflicts or degraded paths are addressed where material. At phase
+commit, update all affected capability specs in one batch. If a spec question
+changes product scope or architecture, reopen the owning upstream phase.
 
 ### 4. Tasks
 
@@ -269,6 +334,11 @@ Ensure `tasks.md`:
 - Avoids implementation work outside confirmed scope
 - Names known residual code, skill, docs, or copy locations when a sweep has
   found them, so implementation does not rely on memory
+
+Resolve queued task impacts only after proposal, design, and specs are
+committed. Close the phase when every implementation-relevant requirement has
+work and validation coverage, dependency order is explicit, and no task expands
+scope. Then update `tasks.md` once.
 
 ## Question Discipline
 
@@ -306,27 +376,35 @@ Write only the first source as a product decision. Use the second as factual
 context with evidence. Keep the third in the ledger as `OPEN` or in an explicit
 alternatives/open-questions section.
 
-Use this mapping when capturing confirmed decisions:
+Use this mapping when queuing and committing confirmed decisions:
 
-| Decision or finding | Artifact |
+| Decision or finding | Primary artifact |
 | --- | --- |
 | Problem, why, outcome, impact, scope, non-goals | `proposal.md` |
 | Ownership, architecture, interface choice, rationale, alternatives, migration, rollback | `design.md` |
 | Required observable behavior | `specs/<capability>/spec.md` |
 | Implementation, tests, docs, migration, validation | `tasks.md` |
 
-Write updates as soon as the decision is confirmed. If the user explicitly defers a blocking answer, record the deferral in the most relevant artifact as an open question or deferred task.
+Confirmation makes a decision eligible for the current phase's coordinated
+batch commit; it does not trigger an immediate formal write. Apply it to every
+artifact where it can be expressed without inventing an unconfirmed downstream
+decision. If the user defers an answer, record it in the ledger. Put it into a
+formal open-questions section only during a phase commit and only when preserving
+it there helps downstream readers without making the artifact appear coherent
+when it is blocked.
 
-After each write-back, check whether the same decision must also update related
-capability specs, concept docs, skill guidance, frontend copy, or validation
-tasks. Do not leave a confirmed cross-surface decision captured in only one
-artifact.
+After each phase commit, check the diff against the ledger, mark applied queue
+entries resolved, add any newly discovered downstream impacts, and verify that
+no unconfirmed behavior appeared during paraphrase. Do not resolve cross-surface
+impacts early merely to make all files temporarily agree; they become consistent
+as their owning phases commit.
 
 ## Final Sweep
 
 Before finishing:
 
-1. Re-read the decision ledger and every changed artifact.
+1. Confirm that every phase is closed and its downstream-impact queue is empty,
+   then re-read the decision ledger and every changed artifact.
 2. Confirm every normative artifact statement is supported by a confirmed
    decision or an established repository invariant, and that proposal, design,
    specs, and tasks tell the same story without silently resolving open items.
