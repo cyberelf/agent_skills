@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文文档撰写与审校"
+  short_description: "根据读者和使用阶段组织中文文档，解释需求依据，理顺章节衔接，准确表达事实与建议"
+  default_prompt: "请用 $write-tech-docs-zh 审校这份文档，按读者需要补足背景和依据，理顺章节关系，明确指代，并保留原意。"

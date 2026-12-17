@@ -22,6 +22,7 @@ This repository includes the following skills under the `skills/` directory. Eac
 - [session-review](skills/session-review/SKILL.md)
 - [single-page-pdf-export](skills/single-page-pdf-export/SKILL.md)
 - [spec-story-chat-analyzer](skills/spec-story-chat-analyzer/SKILL.md)
+- [write-tech-docs-zh](skills/write-tech-docs-zh/SKILL.md)
 
 
 ## Installation
