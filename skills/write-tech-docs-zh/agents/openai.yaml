@@ -1,4 +1,4 @@
 interface:
-  display_name: "中文文档撰写与审校"
-  short_description: "根据读者和使用阶段组织中文文档，解释需求依据，理顺章节衔接，准确表达事实与建议"
-  default_prompt: "请用 $write-tech-docs-zh 审校这份文档，按读者需要补足背景和依据，理顺章节关系，明确指代，并保留原意。"
+  display_name: "中文技术文档写作与审校"
+  short_description: "按文档类型分别写清需求的操作与验收、技术设计的约束与决策依据"
+  default_prompt: "请用 $write-tech-docs-zh 审校这组文档，逐份区分需求和技术设计，分别核对使用条件与验收结果、技术约束与设计依据。"
