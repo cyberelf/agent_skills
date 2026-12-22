@@ -1,25 +1,33 @@
 ---
 name: grill-with-change
-description: Stress-test and refine an OpenSpec change through one-question-at-a-time, phase-gated discussion and batched write-back. Use when the user wants to interrogate, complete, or improve a change while preserving decision fidelity across proposal.md, design.md, specs, and tasks.md.
+description: Refine an OpenSpec change when the user requests discussion or a material unresolved decision prevents progress. Ask about one independent tradeoff at a time, preserve decisions across sessions, and write confirmed outcomes by phase. Skip routine execution of an approved plan.
 ---
 
-Interrogate an OpenSpec change until its requirements, design, specs, and tasks
-tell one coherent story. Challenge terminology against project docs and code,
-sharpen vague language, and probe boundaries with concrete scenarios.
+Use the repository's OpenSpec workflow and applicable approval rules. Work
+only on the target change's artifacts. Leave application code, tests,
+CONTEXT.md and ADRs to their owners. Answer side questions directly, then
+resume the active topic unless the answer changes its premises.
 
-## Hard Rules
+## Before asking
 
-- Ask exactly one user-facing question at a time and wait for the answer. State
-  why the decision matters and recommend an answer when one is defensible.
-- Inspect local evidence instead of asking questions it can answer.
-- Only user-confirmed decisions may become normative. Repository facts provide
-  context; assistant recommendations remain `OPEN` until confirmed.
-- During a phase, update only working state. Batch-write formal artifacts after
-  the user confirms that the phase can close.
-- Do not implement application code or edit `CONTEXT.md` or ADRs. Edit only the
-  target change's OpenSpec artifacts.
-- Answer side questions directly, then return to the current branch unless the
-  answer changes the decision tree.
+1. Inspect local specs, contracts, code and available evidence. Resolve facts
+   yourself. If missing evidence could alter a decision, state the specific
+   gap and seek only what cannot be verified independently.
+2. Reuse applicable approvals and decisions with their scope and source.
+   Choose and check delegated implementation details within those bounds.
+   Distinguish derived choices from user approvals. Never silently extend a
+   decision to new product behavior, permissions, failure cases or acceptance
+   criteria. Respect mandatory selection, review and sign-off gates.
+3. Ask about one independent tradeoff and wait. Explain consequences and
+   recommend an answer when justified. Combine scenarios governed by the same
+   principle. Separate independently selectable exceptions. No question quota.
+   Only confirmed commitments become normative. Proposals stay `OPEN`.
+
+For example, ask whether the first of two conflicting operations should
+continue while the other is rejected in either direction. Preserve both
+directions as separate scenarios and verification tasks. If only one
+direction is approved, leave the other open. Recovery after disconnect
+may need its own decision.
 
 ## Locate And Inspect The Change
 
@@ -39,14 +47,19 @@ Before grilling, run:
 openspec status --change "<change-id>" --json
 ```
 
-Read the change's `proposal.md`, `design.md`, `tasks.md`, and
-`specs/**/spec.md`, plus relevant existing specs, referenced docs or ADRs, named
-code paths, and validation commands. Before creating a missing artifact, get
-its current template and rules:
+Read the actual schema, existing artifacts, referenced docs, relevant main
+specs, named code paths and validation commands. Derive phase order from
+artifact dependencies. Refresh status after each write. Inspect instructions
+for each applicable artifact before preparing it:
 
 ```bash
 openspec instructions <artifact-id> --change "<change-id>" --json
 ```
+
+Honor custom gates. For example, when a technology selection requires
+explicit approval, compare alternatives and obtain approval of the specific
+choice before writing the selection record or starting dependent design.
+An artifact's existence or ready status is insufficient evidence of approval.
 
 Do not copy instruction metadata into artifacts.
 
@@ -56,9 +69,9 @@ Maintain three views of the same discussion:
 
 - **Change map:** outcome, actors, scope and non-goals, capability deltas,
   scenarios, design commitments, tasks, validation, contradictions, and risks.
-- **Panorama:** a compact visible phase/progress/current-branch view. Show it
-  before the first question, before ordinary questions in compact form, and
-  redraw it when the decision tree changes materially.
+- **Panorama:** show the current topic, completed topics, uncovered scope
+  and blockers before the first question. Keep subsequent updates compact,
+  showing what changed. Redraw when the decision tree changes materially.
 - **Decision ledger:** confirmed, deferred, open, rejected, and superseded
   branches. For sessions likely to span turns, persist it as
   `decision-log.md` inside the change.
@@ -68,34 +81,43 @@ important, exclusions, phase, and affected artifacts. Qualified acceptance
 confirms only the accepted portion. When corrected, mark the old decision
 `SUPERSEDED` and reconcile anything that inherited it.
 
-Keep a downstream-impact queue in the ledger or plan. Recording an impact does
-not authorize an early formal write.
+On resume, reconcile the existing ledger, approvals, artifacts and actual
+status. Restore the active branch and pending impacts without restarting
+closed topics. Reopen only when new evidence or changed premises affect an
+earlier decision. State what changed, preserve the old record, and check
+dependent specs, design and tasks for stale assumptions. Use the existing
+ledger or plan for these impacts. Tracking them never authorizes early writes.
 
 ## Phase Transaction
 
-Run every phase as one transaction:
+For each applicable phase in scope:
 
 1. **Discover:** inspect evidence and map the phase's branches.
-2. **Discuss:** ask one question at a time; update only the map, panorama,
+2. **Discuss:** apply the question filter above; update only the map, panorama,
    ledger, plan, and impact queue. Keep formal artifacts frozen.
 3. **Close:** summarize confirmed decisions, exclusions, deferrals, and risks;
-   ask one focused question to confirm phase closure.
-4. **Commit:** re-read the ledger and batch-write every affected artifact that
+   reuse explicit closure for the same scope. If still needed, ask once
+   for phase closure. Never infer it from silence or a topic change.
+4. **Commit:** re-read the ledger and batch-write each eligible artifact that
    can express the confirmed decisions without inventing a later decision.
 5. **Validate:** inspect the diff and run the cheapest relevant OpenSpec check.
 
-Do not infer closure from silence or a topic change. Intermediate validation may
+Intermediate validation may
 report missing downstream artifacts or queued inconsistencies; do not update
 later content merely to make validation green early.
 
-If a later phase exposes a missing or changed upstream decision, pause, reopen
-the upstream phase, confirm and commit it, then resume. Fix transcription and
-formatting errors directly; reopen a phase when a fix needs a product decision.
+Pause only work that depends on a missing decision or permission. Continue
+independent authorized work. Resolve changed upstream decisions before
+resuming dependent phases. Fix transcription and formatting errors directly.
 
 If the user explicitly requests an early artifact write, treat it as a
 provisional snapshot, label it accordingly, and reconcile it at phase close.
 
 ## Phase Guide
+
+Use these roles as a checklist where applicable. The active schema determines
+order and artifact paths. Respect phase boundaries and queue downstream
+impacts until their prerequisites are met.
 
 | Phase | Resolve | Batch-write at close |
 | --- | --- | --- |
@@ -126,9 +148,9 @@ At each phase commit:
 
 ## Final Validation
 
-Before finishing:
+Before declaring the entire change ready:
 
-1. Confirm all phases are closed and the impact queue is empty.
+1. Confirm all applicable phases are closed and the impact queue is empty.
 2. Re-read the ledger and every artifact. Check terminology, requirement and
    scenario alignment, design rationale, task justification, compatibility,
    migration, rollback, authorization, failure behavior, and validation.
@@ -141,6 +163,13 @@ Before finishing:
    openspec status --change "<change-id>"
    ```
 
-Finish with the change id/location, artifacts updated, key confirmed decisions,
-open questions, and validation result. Do not declare completion while an open
-question blocks coherent artifacts.
+## Return to the caller
+
+At the requested boundary, report the change, confirmed scope, artifacts
+written, checks and results, blockers with decision owners, and what can
+continue. For partial work, identify pending phases and avoid claiming full
+readiness. For discussion alone, stop here. Otherwise return control to the
+calling workflow to continue already authorized work without asking twice.
+This skill grants no implementation, merge or release authority.
+
+Do not declare completion while an open question blocks coherent artifacts.
