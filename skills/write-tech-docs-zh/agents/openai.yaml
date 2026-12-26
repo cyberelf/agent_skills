@@ -1,4 +1,4 @@
 interface:
   display_name: "中文技术文档写作与审校"
-  short_description: "区分用户故事、系统规格和技术设计，核对可验证的行为、质量要求与设计依据"
+  short_description: "区分用户故事、系统规格和技术设计，核对可验证的行为、质量要求与设计依据，写完后独立评审"
   default_prompt: "请用 $write-tech-docs-zh 审校这组文档，分别核对用户故事的业务目标、规格中的系统行为与质量要求、技术设计的约束与依据。"
