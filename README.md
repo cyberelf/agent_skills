@@ -11,6 +11,7 @@ This repository includes the following skills under the `skills/` directory. Eac
 - [brownfield-onboarding](skills/brownfield-onboarding/SKILL.md)
 - [claude-code-pm](skills/claude-code-pm/SKILL.md)
 - [conversation-qa](skills/conversation-qa/SKILL.md)
+- [customer-deliverable-zh](skills/customer-deliverable-zh/SKILL.md)
 - [deepresearch](skills/deepresearch/SKILL.md)
 - [graphwiki](skills/graphwiki/SKILL.md)
 - [insight-knowledge-harvest](skills/insight-knowledge-harvest/SKILL.md)

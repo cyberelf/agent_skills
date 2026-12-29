@@ -1,0 +1,4 @@
+interface:
+  display_name: "客户材料的写作与交付"
+  short_description: "撰写、修改和检查对外的方案、胶片、汇报、接口需求和申报材料，避免过度承诺，让客户一看就懂"
+  default_prompt: "请用 $customer-deliverable-zh 检查这份客户材料，指出过度承诺、内部信息、难懂的措辞和图，并给出改法。"
